@@ -19,6 +19,8 @@
       --primary-soft: #dbeafe;
       --success: #0f766e;
       --success-soft: #ccfbf1;
+      --warning: #92400e;
+      --warning-soft: #fef3c7;
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
       --border: #e2e8f0;
@@ -78,6 +80,12 @@
       color: var(--muted);
       margin-top: 2px;
     }
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -86,8 +94,16 @@
       color: var(--success);
       padding: 7px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
+    }
+    .status-pill.warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .status-pill.err {
+      background: var(--danger-soft);
+      color: var(--danger);
     }
     .stats {
       display: grid;
@@ -158,7 +174,7 @@
       font-size: 1.05rem;
       font-weight: 800;
     }
-    .ocr-box {
+    .ocr-box, .sync-box {
       background: linear-gradient(135deg, #f8fafc, #eff6ff);
       border: 1px solid #bfdbfe;
       border-radius: 16px;
@@ -239,6 +255,10 @@
       background: #e2e8f0;
       color: var(--text);
     }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
     .btn-danger {
       background: var(--danger-soft);
       color: var(--danger);
@@ -299,34 +319,8 @@
     .hint {
       font-size: 0.84rem;
       color: var(--muted);
-      margin: 6px 0 10px;
-    }
-    .status-paid {
-      display: inline-block;
-      background: #ccfbf1;
-      color: #0f766e;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .status-due {
-      display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .status-late {
-      display: inline-block;
-      background: #fee2e2;
-      color: #b91c1c;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      margin: 6px 0 12px;
+      line-height: 1.45;
     }
   </style>
 </head>
@@ -337,11 +331,12 @@
         <div class="logo">RM</div>
         <div>
           <h1>RezsiMester</h1>
-          <div class="subtitle">Havi rezsikövető • Fűtés kategória • OCR &amp; mentés</div>
+          <div class="subtitle">Havi rezsikövető • Helyi &amp; Automatikus GitHub mentés</div>
         </div>
       </div>
-      <div class="actions">
-        <span class="status-pill" id="saveStatus">Mentve</span>
+      <div class="status-group">
+        <span class="status-pill" id="saveStatus">Helyben mentve</span>
+        <span class="status-pill warn" id="githubStatus">GitHub: nincs beállítva</span>
         <button class="btn-secondary" id="quickSaveBtn" type="button">Mentés most</button>
       </div>
     </header>
@@ -364,7 +359,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="billsTab" type="button">Számlák &amp; OCR</button>
       <button class="tab-btn" data-tab="matrixTab" type="button">Éves mátrix</button>
-      <button class="tab-btn" data-tab="backupTab" type="button">Mentés &amp; Gmail</button>
+      <button class="tab-btn" data-tab="backupTab" type="button">Mentés &amp; GitHub</button>
     </div>
 
     <section id="billsTab" class="panel active">
@@ -419,7 +414,7 @@
           </label>
         </div>
         <div class="actions">
-          <button class="btn-primary" type="submit">Tétel mentése</button>
+          <button class="btn-primary" type="submit">Tétel mentése (helyben + GitHub)</button>
         </div>
       </form>
 
@@ -444,7 +439,6 @@
           <thead>
             <tr>
               <th>Hónap</th>
-              <th>Állapot</th>
               <th>Kategória</th>
               <th>Szolgáltató</th>
               <th>Összeg</th>
@@ -477,16 +471,40 @@
     </section>
 
     <section id="backupTab" class="panel">
-      <h2 class="section-title">Biztonsági mentés és Gmail</h2>
+      <div class="sync-box">
+        <div class="ocr-header">
+          <strong>Automatikus GitHub felhőmentés &amp; szinkron (mobil ↔ gép)</strong>
+          <span class="badge">Privát Gist</span>
+        </div>
+        <p class="hint">
+          A GitHub token és a Gist ID csak az adott eszköz böngészőjében tárolódik. Minden új számla vagy módosítás automatikusan feltöltődik a privát GitHub Gistedbe, és megnyitáskor automatikusan betöltődik a másik eszközről is.
+        </p>
+        <div class="grid">
+          <label>
+            GitHub Personal Access Token (gist jogosultsággal)
+            <input id="ghTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+          </label>
+          <label>
+            Gist ID (első mentésnél automatikusan létrejön)
+            <input id="ghGistIdInput" type="text" placeholder="Automatikusan generálódik..." />
+          </label>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" id="saveGhConfigBtn" type="button">GitHub mentés bekapcsolása &amp; feltöltés</button>
+          <button class="btn-success" id="pullGhBtn" type="button">Betöltés GitHubról most</button>
+        </div>
+        <div class="ocr-log" id="ghSyncLog">Állapot: várakozás GitHub beállításra...</div>
+      </div>
+
+      <h2 class="section-title">Mentés a telefonra / számítógépre (fájlként)</h2>
       <p class="hint">
-        Frissítés előtt mentsd ki az adatokat JSON fájlba, vagy küldd el magadnak Gmailben.
-        A régi „Gáz” tételek automatikusan „Fűtés” kategóriába kerülnek.
+        A böngésző automatikusan menti az adatokat a készülékre, emellett bármikor letölthetsz egy teljes biztonsági mentést a mobilodra (Fájlok appba) vagy elküldheted Gmailben.
       </p>
       <div class="actions" style="margin-bottom: 16px;">
-        <button class="btn-primary" id="exportJsonBtn" type="button">JSON letöltése</button>
+        <button class="btn-primary" id="exportJsonBtn" type="button">Mentés fájlba (mobilra / gépre)</button>
         <button class="btn-secondary" id="gmailBackupBtn" type="button">Mentés Gmailbe (önmagamnak)</button>
         <label class="btn-secondary" style="flex-direction: row; align-items: center; gap: 6px; padding: 10px 16px; cursor: pointer;">
-          JSON importálása
+          Mentés visszatöltése (JSON)
           <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none;" />
         </label>
       </div>
@@ -499,6 +517,8 @@
 
   <script>
     const STORAGE_KEY = "rezsimester_data_v1";
+    const GH_CONFIG_KEY = "rezsimester_gh_config_v1";
+    const GIST_FILENAME = "rezsimester-data.json";
     const DEFAULT_CATEGORIES = ["Fűtés", "Áram", "Víz", "Internet / TV", "Mobil", "Közös költség", "Egyéb"];
     const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
 
@@ -511,28 +531,163 @@
       return match || clean;
     }
 
+    function normalizeState(rawObj) {
+      const customCategories = Array.isArray(rawObj?.customCategories)
+        ? rawObj.customCategories.map(c => String(c).trim()).filter(Boolean)
+        : [];
+      const bills = Array.isArray(rawObj?.bills)
+        ? rawObj.bills.map(b => ({
+            ...b,
+            category: normalizeCategory(b.category, customCategories),
+            paidDate: b.paidDate || ""
+          }))
+        : [];
+      return {
+        bills,
+        customCategories,
+        userEmail: rawObj?.userEmail || "",
+        updatedAt: rawObj?.updatedAt || new Date().toISOString()
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { bills: [], customCategories: [], userEmail: "" };
-        const parsed = JSON.parse(raw);
-        const customCategories = Array.isArray(parsed.customCategories)
-          ? parsed.customCategories.map(c => String(c).trim()).filter(Boolean)
-          : [];
-        const bills = Array.isArray(parsed.bills)
-          ? parsed.bills.map(b => ({
-              ...b,
-              category: normalizeCategory(b.category, customCategories),
-              paidDate: b.paidDate || ""
-            }))
-          : [];
-        return { bills, customCategories, userEmail: parsed.userEmail || "" };
+        if (!raw) return normalizeState({});
+        return normalizeState(JSON.parse(raw));
       } catch {
-        return { bills: [], customCategories: [], userEmail: "" };
+        return normalizeState({});
+      }
+    }
+
+    function loadGhConfig() {
+      try {
+        const raw = localStorage.getItem(GH_CONFIG_KEY);
+        if (!raw) return { token: "", gistId: "" };
+        const parsed = JSON.parse(raw);
+        return {
+          token: String(parsed.token || "").trim(),
+          gistId: String(parsed.gistId || "").trim()
+        };
+      } catch {
+        return { token: "", gistId: "" };
       }
     }
 
     let state = loadState();
+    let ghConfig = loadGhConfig();
+
+    function saveGhConfig() {
+      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+    }
+
+    function setGithubBadge(text, mode = "ok") {
+      const el = document.getElementById("githubStatus");
+      el.textContent = text;
+      el.className = "status-pill" + (mode === "warn" ? " warn" : mode === "err" ? " err" : "");
+    }
+
+    function logGh(msg) {
+      document.getElementById("ghSyncLog").textContent = msg;
+    }
+
+    async function pushToGitHub() {
+      if (!ghConfig.token) {
+        setGithubBadge("GitHub: nincs token", "warn");
+        return;
+      }
+      setGithubBadge("GitHub: mentés...", "warn");
+      const payload = {
+        description: "RezsiMester automatikus biztonsági mentés",
+        public: false,
+        files: {
+          [GIST_FILENAME]: {
+            content: JSON.stringify(state, null, 2)
+          }
+        }
+      };
+
+      try {
+        const isUpdate = Boolean(ghConfig.gistId);
+        const url = isUpdate
+          ? `https://api.github.com/gists/${encodeURIComponent(ghConfig.gistId)}`
+          : "https://api.github.com/gists";
+        const method = isUpdate ? "PATCH" : "POST";
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            "Authorization": `Bearer ${ghConfig.token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
+        }
+
+        const data = await res.json();
+        if (data.id && data.id !== ghConfig.gistId) {
+          ghConfig.gistId = data.id;
+          saveGhConfig();
+          document.getElementById("ghGistIdInput").value = data.id;
+        }
+
+        const now = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+        setGithubBadge(`GitHub: mentve • ${now}`, "ok");
+        logGh(`Sikeres automatikus mentés GitHubra (${now}).\nGist ID: ${ghConfig.gistId}\nEzt a Gist ID-t és tokent add meg a másik eszközön is.`);
+      } catch (err) {
+        setGithubBadge("GitHub: mentési hiba", "err");
+        logGh(`Hiba a GitHub mentés során:\n${err.message}`);
+      }
+    }
+
+    async function pullFromGitHub(silent = false) {
+      if (!ghConfig.token || !ghConfig.gistId) {
+        if (!silent) logGh("Add meg a GitHub Tokent és a Gist ID-t a betöltéshez.");
+        return;
+      }
+      setGithubBadge("GitHub: szinkron...", "warn");
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(ghConfig.gistId)}`, {
+          headers: {
+            "Authorization": `Bearer ${ghConfig.token}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const fileObj = data.files?.[GIST_FILENAME];
+        if (!fileObj || !fileObj.content) {
+          throw new Error("A Gistben nem található a rezsimester-data.json fájl.");
+        }
+
+        const remoteState = normalizeState(JSON.parse(fileObj.content));
+        const localTime = Date.parse(state.updatedAt || 0) || 0;
+        const remoteTime = Date.parse(remoteState.updatedAt || 0) || 0;
+
+        if (!silent || remoteTime >= localTime || state.bills.length === 0) {
+          state = remoteState;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          document.getElementById("userEmailInput").value = state.userEmail || "";
+          renderAll();
+        }
+
+        const now = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+        setGithubBadge(`GitHub: szinkronban • ${now}`, "ok");
+        logGh(`Sikeres szinkronizálás GitHubról (${now}).\nBetöltött számlák: ${state.bills.length} db`);
+      } catch (err) {
+        setGithubBadge("GitHub: szinkron hiba", "err");
+        logGh(`Nem sikerült betölteni GitHubról:\n${err.message}`);
+      }
+    }
 
     function getAllCategories() {
       const merged = [...DEFAULT_CATEGORIES];
@@ -561,11 +716,15 @@
       }
     }
 
-    function saveState(label = "Mentve", selectedCat = "") {
+    function saveState(label = "Helyben mentve", selectedCat = "", syncCloud = true) {
+      state.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       const now = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
       document.getElementById("saveStatus").textContent = `${label} • ${now}`;
       renderAll(selectedCat);
+      if (syncCloud && ghConfig.token) {
+        pushToGitHub();
+      }
     }
 
     function renderStats() {
@@ -628,34 +787,18 @@
       }
     }
 
-    function getBillStatusBadge(bill) {
-      if (bill.paidDate) {
-        return `<span class="status-paid">🟢 Kifizetve</span>`;
-      }
-      if (bill.dueDate) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const due = new Date(bill.dueDate + "T00:00:00");
-        if (!Number.isNaN(due.getTime()) && due < today) {
-          return `<span class="status-late">🔴 Lejárt</span>`;
-        }
-      }
-      return `<span class="status-due">🟡 Esedékes</span>`;
-    }
-
     function renderBills() {
       const tbody = document.getElementById("billsBody");
       tbody.innerHTML = "";
       const sorted = [...state.bills].sort((a, b) => (b.month || "").localeCompare(a.month || ""));
       if (!sorted.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="color: var(--muted);">Még nincs rögzített számla.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="color: var(--muted);">Még nincs rögzített számla.</td></tr>`;
         return;
       }
       for (const bill of sorted) {
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${bill.month || ""}</td>
-          <td>${getBillStatusBadge(bill)}</td>
           <td><span class="cat-tag">${bill.category}</span></td>
           <td>${bill.provider || ""}</td>
           <td><strong>${Number(bill.amount || 0).toLocaleString("hu-HU")} Ft</strong></td>
@@ -715,6 +858,18 @@
       renderMatrix();
     }
 
+    function downloadLocalBackupFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rezsimester-mentes-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
     document.getElementById("addCategoryBtn").addEventListener("click", () => {
       const input = document.getElementById("newCategoryInput");
       const name = input.value.trim();
@@ -757,6 +912,26 @@
 
     document.getElementById("quickSaveBtn").addEventListener("click", () => {
       saveState("Mentve");
+      downloadLocalBackupFile();
+    });
+
+    document.getElementById("saveGhConfigBtn").addEventListener("click", () => {
+      ghConfig.token = document.getElementById("ghTokenInput").value.trim();
+      ghConfig.gistId = document.getElementById("ghGistIdInput").value.trim();
+      saveGhConfig();
+      if (!ghConfig.token) {
+        setGithubBadge("GitHub: nincs token", "warn");
+        logGh("Kérlek add meg a GitHub Personal Access Tokent.");
+        return;
+      }
+      pushToGitHub();
+    });
+
+    document.getElementById("pullGhBtn").addEventListener("click", () => {
+      ghConfig.token = document.getElementById("ghTokenInput").value.trim();
+      ghConfig.gistId = document.getElementById("ghGistIdInput").value.trim();
+      saveGhConfig();
+      pullFromGitHub(false);
     });
 
     document.getElementById("yearSelect").value = new Date().getFullYear();
@@ -771,13 +946,7 @@
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `rezsimester-mentes-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadLocalBackupFile();
     });
 
     document.getElementById("importJsonInput").addEventListener("change", async e => {
@@ -785,23 +954,14 @@
       if (!file) return;
       try {
         const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (Array.isArray(parsed.bills)) {
-          const importedCats = Array.isArray(parsed.customCategories)
-            ? parsed.customCategories.map(c => String(c).trim()).filter(Boolean)
-            : [];
-          state.customCategories = Array.from(new Set([...(state.customCategories || []), ...importedCats]));
-          state.bills = parsed.bills.map(b => ({
-            ...b,
-            category: normalizeCategory(b.category, state.customCategories),
-            paidDate: b.paidDate || ""
-          }));
-          if (parsed.userEmail) {
-            state.userEmail = parsed.userEmail;
-            emailInput.value = parsed.userEmail;
-          }
-          saveState("Betöltve");
+        const parsed = normalizeState(JSON.parse(text));
+        state.customCategories = Array.from(new Set([...(state.customCategories || []), ...parsed.customCategories]));
+        state.bills = parsed.bills;
+        if (parsed.userEmail) {
+          state.userEmail = parsed.userEmail;
+          emailInput.value = parsed.userEmail;
         }
+        saveState("Betöltve");
       } catch {
         alert("Érvénytelen JSON fájl.");
       }
@@ -857,7 +1017,15 @@
       }
     });
 
+    document.getElementById("ghTokenInput").value = ghConfig.token;
+    document.getElementById("ghGistIdInput").value = ghConfig.gistId;
     renderAll();
+
+    if (ghConfig.token && ghConfig.gistId) {
+      pullFromGitHub(true);
+    } else if (ghConfig.token) {
+      setGithubBadge("GitHub: kész a mentésre", "ok");
+    }
   </script>
 </body>
 </html>
