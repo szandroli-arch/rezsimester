@@ -9,105 +9,223 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #14181f;
-      --muted: #5c6675;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --accent: #0f766e;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --success: #0f766e;
+      --success-soft: #ccfbf1;
       --danger: #b91c1c;
-      --border: #dde3ec;
-      --radius: 14px;
+      --danger-soft: #fee2e2;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -15px rgba(15, 23, 42, 0.22);
+      --radius: 18px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #e2e8f0 0%, var(--bg) 220px);
       color: var(--text);
-      padding: 16px 14px 64px;
+      padding: 18px 14px 72px;
+      min-height: 100vh;
     }
     .app {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
     }
-    header {
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #0f766e);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      box-shadow: 0 8px 16px -8px rgba(37, 99, 235, 0.65);
     }
     h1 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
     }
-    .status {
+    .subtitle {
       font-size: 0.85rem;
-      color: var(--accent);
-      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-soft);
+      color: var(--success);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
     }
     .tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
     }
     .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .tab-btn.active {
       background: var(--primary);
       color: #fff;
-      border-color: var(--primary);
+      box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.7);
     }
     .panel {
       display: none;
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
     }
     .panel.active {
       display: block;
     }
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+    .ocr-box {
+      background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .ocr-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .new-cat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
     }
     label {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
     }
-    input, select, textarea {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 1rem;
+    input, select {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.96rem;
       font-family: inherit;
       background: #fff;
       color: var(--text);
     }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
     button {
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px 16px;
-      font-size: 0.95rem;
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 700;
       cursor: pointer;
     }
     .btn-primary {
@@ -115,17 +233,18 @@
       color: #fff;
     }
     .btn-primary:hover {
-      background: var(--primary-hover);
+      background: var(--primary-dark);
     }
     .btn-secondary {
-      background: #e8eef6;
+      background: #e2e8f0;
       color: var(--text);
     }
     .btn-danger {
-      background: #fee2e2;
+      background: var(--danger-soft);
       color: var(--danger);
       padding: 6px 10px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
+      border-radius: 9px;
     }
     .actions {
       display: flex;
@@ -133,55 +252,87 @@
       gap: 10px;
       align-items: center;
     }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      background: #fff;
     }
     th, td {
       border-bottom: 1px solid var(--border);
-      padding: 9px 8px;
+      padding: 10px;
       text-align: left;
+      white-space: nowrap;
     }
     th {
-      background: #f8fafc;
+      background: var(--surface-soft);
+      color: #334155;
+      font-weight: 800;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .cat-tag {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      font-size: 0.78rem;
       font-weight: 700;
     }
-    .table-wrap {
-      overflow-x: auto;
-    }
-    .ocr-box {
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-      background: #fafbfd;
-    }
     .ocr-log {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #334155;
+      margin-top: 10px;
       white-space: pre-line;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #dbeafe;
     }
     .hint {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--muted);
-      margin-top: 8px;
+      margin: 6px 0 10px;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
-      <div>
-        <h1>RezsiMester</h1>
-        <div class="status" id="saveStatus">Automatikus mentés aktív</div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">RM</div>
+        <div>
+          <h1>RezsiMester</h1>
+          <div class="subtitle">Havi rezsikövető • Fűtés kategória • OCR &amp; mentés</div>
+        </div>
       </div>
       <div class="actions">
+        <span class="status-pill" id="saveStatus">Mentve</span>
         <button class="btn-secondary" id="quickSaveBtn" type="button">Mentés most</button>
       </div>
     </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Aktuális év összesen</div>
+        <div class="stat-value" id="statYearTotal">0 Ft</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Fűtés összesen (év)</div>
+        <div class="stat-value" id="statHeatingTotal">0 Ft</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rögzített számlák</div>
+        <div class="stat-value" id="statBillCount">0 db</div>
+      </div>
+    </section>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="billsTab" type="button">Számlák &amp; OCR</button>
@@ -191,25 +342,29 @@
 
     <section id="billsTab" class="panel active">
       <div class="ocr-box">
-        <strong>Számlafotó beolvasása (OCR)</strong>
-        <p class="hint">Válassz vagy fotózz le egy számlát; a felismerés a böngészőben történik.</p>
+        <div class="ocr-header">
+          <strong>Számlafotó beolvasása</strong>
+          <span class="badge">Helyi OCR</span>
+        </div>
+        <p class="hint">Fotózz le vagy válassz ki egy számlát a telefonról — a rendszer kitölti a felismert adatokat.</p>
         <input id="ocrFileInput" type="file" accept="image/*" capture="environment" />
-        <div class="ocr-log" id="ocrStatus">Még nincs beolvasott kép.</div>
+        <div class="ocr-log" id="ocrStatus">Várakozás képre...</div>
       </div>
 
+      <div class="new-cat-row">
+        <label style="flex: 1; min-width: 190px; margin: 0;">
+          Új kategória hozzáadása
+          <input id="newCategoryInput" type="text" placeholder="pl. Biztosítás" />
+        </label>
+        <button class="btn-secondary" id="addCategoryBtn" type="button">+ Kategória felvétele</button>
+      </div>
+
+      <h2 class="section-title">Új rezsitétel rögzítése</h2>
       <form id="billForm">
         <div class="grid">
           <label>
             Kategória
-            <select id="categoryInput" required>
-              <option value="Fűtés">Fűtés</option>
-              <option value="Áram">Áram</option>
-              <option value="Víz">Víz</option>
-              <option value="Internet / TV">Internet / TV</option>
-              <option value="Mobil">Mobil</option>
-              <option value="Közös költség">Közös költség</option>
-              <option value="Egyéb">Egyéb</option>
-            </select>
+            <select id="categoryInput" required></select>
           </label>
           <label>
             Szolgáltató
@@ -228,8 +383,12 @@
             <input id="dueInput" type="date" />
           </label>
           <label>
+            Befizetés dátuma
+            <input id="paidInput" type="date" />
+          </label>
+          <label>
             Megjegyzés
-            <input id="noteInput" type="text" placeholder="pl. részszámla" />
+            <input id="noteInput" type="text" placeholder="pl. havi részszámla" />
           </label>
         </div>
         <div class="actions">
@@ -237,7 +396,23 @@
         </div>
       </form>
 
-      <div class="table-wrap">
+      <h3 class="section-title" style="margin-top: 20px;">Havi kifizetések (előző hónapok összehasonlítása)</h3>
+      <div class="table-wrap" style="margin-top: 8px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Hónap</th>
+              <th>Kifizetve (Ft)</th>
+              <th>Előző hónaphoz képest</th>
+              <th>Tételek száma</th>
+            </tr>
+          </thead>
+          <tbody id="monthlySummaryBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title" style="margin-top: 20px;">Rögzített számlák</h3>
+      <div class="table-wrap" style="margin-top: 8px;">
         <table>
           <thead>
             <tr>
@@ -246,6 +421,7 @@
               <th>Szolgáltató</th>
               <th>Összeg</th>
               <th>Határidő</th>
+              <th>Befizetés dátuma</th>
               <th>Művelet</th>
             </tr>
           </thead>
@@ -255,9 +431,10 @@
     </section>
 
     <section id="matrixTab" class="panel">
-      <div class="grid" style="max-width: 240px;">
+      <h2 class="section-title">Éves bontás kategóriánként</h2>
+      <div class="grid" style="max-width: 220px;">
         <label>
-          Év kiválasztása
+          Év
           <input id="yearSelect" type="number" min="2020" max="2100" />
         </label>
       </div>
@@ -272,59 +449,155 @@
     </section>
 
     <section id="backupTab" class="panel">
-      <h3>Biztonsági mentés és visszaállítás</h3>
+      <h2 class="section-title">Biztonsági mentés és Gmail</h2>
       <p class="hint">
-        Mentsd le az adatokat JSON fájlba frissítés előtt, vagy küldd el magadnak Gmailben.
-        A „Gáz” kategóriájú régi tételek automatikusan „Fűtés”-re alakulnak.
+        Frissítés előtt mentsd ki az adatokat JSON fájlba, vagy küldd el magadnak Gmailben.
+        A régi „Gáz” tételek automatikusan „Fűtés” kategóriába kerülnek.
       </p>
-      <div class="actions" style="margin-bottom: 14px;">
+      <div class="actions" style="margin-bottom: 16px;">
         <button class="btn-primary" id="exportJsonBtn" type="button">JSON letöltése</button>
         <button class="btn-secondary" id="gmailBackupBtn" type="button">Mentés Gmailbe (önmagamnak)</button>
-        <label class="btn-secondary" style="flex-direction: row; align-items: center; gap: 6px; padding: 9px 14px; cursor: pointer;">
+        <label class="btn-secondary" style="flex-direction: row; align-items: center; gap: 6px; padding: 10px 16px; cursor: pointer;">
           JSON importálása
           <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none;" />
         </label>
       </div>
-      <label>
-        Felhasználói e-mail cím a Gmail-mentéshez (opcionális)
-        <input id="userEmailInput" type="email" placeholder="sajat.cim@gmail.com" style="max-width: 340px;" />
+      <label style="max-width: 360px;">
+        Saját e-mail cím a Gmail-mentéshez
+        <input id="userEmailInput" type="email" placeholder="sajat.cim@gmail.com" />
       </label>
     </section>
   </div>
 
   <script>
     const STORAGE_KEY = "rezsimester_data_v1";
-    const CATEGORIES = ["Fűtés", "Áram", "Víz", "Internet / TV", "Mobil", "Közös költség", "Egyéb"];
+    const DEFAULT_CATEGORIES = ["Fűtés", "Áram", "Víz", "Internet / TV", "Mobil", "Közös költség", "Egyéb"];
     const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
 
-    function normalizeCategory(cat) {
+    function normalizeCategory(cat, customCategories = []) {
       if (!cat) return "Egyéb";
       const clean = String(cat).trim();
       if (clean.toLowerCase() === "gáz" || clean.toLowerCase() === "gaz") return "Fűtés";
-      return CATEGORIES.includes(clean) ? clean : "Egyéb";
+      const all = [...DEFAULT_CATEGORIES, ...customCategories];
+      const match = all.find(c => c.toLowerCase() === clean.toLowerCase());
+      return match || clean;
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { bills: [], userEmail: "" };
+        if (!raw) return { bills: [], customCategories: [], userEmail: "" };
         const parsed = JSON.parse(raw);
-        const bills = Array.isArray(parsed.bills)
-          ? parsed.bills.map(b => ({ ...b, category: normalizeCategory(b.category) }))
+        const customCategories = Array.isArray(parsed.customCategories)
+          ? parsed.customCategories.map(c => String(c).trim()).filter(Boolean)
           : [];
-        return { bills, userEmail: parsed.userEmail || "" };
+        const bills = Array.isArray(parsed.bills)
+          ? parsed.bills.map(b => ({
+              ...b,
+              category: normalizeCategory(b.category, customCategories),
+              paidDate: b.paidDate || ""
+            }))
+          : [];
+        return { bills, customCategories, userEmail: parsed.userEmail || "" };
       } catch {
-        return { bills: [], userEmail: "" };
+        return { bills: [], customCategories: [], userEmail: "" };
       }
     }
 
     let state = loadState();
 
-    function saveState(label = "Mentve") {
+    function getAllCategories() {
+      const merged = [...DEFAULT_CATEGORIES];
+      for (const c of state.customCategories || []) {
+        if (!merged.some(m => m.toLowerCase() === c.toLowerCase())) {
+          merged.push(c);
+        }
+      }
+      for (const b of state.bills || []) {
+        if (b.category && !merged.some(m => m.toLowerCase() === String(b.category).toLowerCase())) {
+          merged.push(String(b.category));
+        }
+      }
+      return merged;
+    }
+
+    function renderCategorySelect(selectedValue = "") {
+      const select = document.getElementById("categoryInput");
+      const current = selectedValue || select.value || "Fűtés";
+      const cats = getAllCategories();
+      select.innerHTML = cats
+        .map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`)
+        .join("");
+      if (cats.includes(current)) {
+        select.value = current;
+      }
+    }
+
+    function saveState(label = "Mentve", selectedCat = "") {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const now = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      document.getElementById("saveStatus").textContent = `${label} (${now})`;
-      renderAll();
+      const now = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("saveStatus").textContent = `${label} • ${now}`;
+      renderAll(selectedCat);
+    }
+
+    function renderStats() {
+      const year = String(document.getElementById("yearSelect").value || new Date().getFullYear());
+      const yearBills = state.bills.filter(b => String(b.month || "").startsWith(year + "-"));
+      const yearTotal = yearBills.reduce((sum, b) => sum + Number(b.amount || 0), 0);
+      const heatingTotal = yearBills
+        .filter(b => b.category === "Fűtés")
+        .reduce((sum, b) => sum + Number(b.amount || 0), 0);
+
+      document.getElementById("statYearTotal").textContent = `${yearTotal.toLocaleString("hu-HU")} Ft`;
+      document.getElementById("statHeatingTotal").textContent = `${heatingTotal.toLocaleString("hu-HU")} Ft`;
+      document.getElementById("statBillCount").textContent = `${state.bills.length} db`;
+    }
+
+    function renderMonthlySummary() {
+      const tbody = document.getElementById("monthlySummaryBody");
+      tbody.innerHTML = "";
+      if (!state.bills.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">Még nincs havi kifizetési adat.</td></tr>`;
+        return;
+      }
+
+      const map = new Map();
+      for (const b of state.bills) {
+        const m = b.month || "Ismeretlen";
+        const prev = map.get(m) || { total: 0, count: 0 };
+        prev.total += Number(b.amount || 0);
+        prev.count += 1;
+        map.set(m, prev);
+      }
+
+      const monthsAsc = [...map.keys()].sort((a, b) => a.localeCompare(b));
+      const rows = monthsAsc.map((m, idx) => {
+        const current = map.get(m);
+        const prevMonth = idx > 0 ? map.get(monthsAsc[idx - 1]) : null;
+        let diffText = "-";
+        if (prevMonth) {
+          const diff = current.total - prevMonth.total;
+          const sign = diff > 0 ? "+" : "";
+          diffText = `${sign}${diff.toLocaleString("hu-HU")} Ft`;
+        }
+        return {
+          month: m,
+          total: current.total,
+          diffText,
+          count: current.count
+        };
+      }).reverse();
+
+      for (const r of rows) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${r.month}</strong></td>
+          <td><strong>${r.total.toLocaleString("hu-HU")} Ft</strong></td>
+          <td>${r.diffText}</td>
+          <td>${r.count} db</td>
+        `;
+        tbody.appendChild(tr);
+      }
     }
 
     function renderBills() {
@@ -332,22 +605,23 @@
       tbody.innerHTML = "";
       const sorted = [...state.bills].sort((a, b) => (b.month || "").localeCompare(a.month || ""));
       if (!sorted.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color: var(--muted);">Még nincs rögzített számla.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="color: var(--muted);">Még nincs rögzített számla.</td></tr>`;
         return;
       }
       for (const bill of sorted) {
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${bill.month || ""}</td>
-          <td>${bill.category}</td>
+          <td><span class="cat-tag">${bill.category}</span></td>
           <td>${bill.provider || ""}</td>
-          <td>${Number(bill.amount || 0).toLocaleString("hu-HU")} Ft</td>
+          <td><strong>${Number(bill.amount || 0).toLocaleString("hu-HU")} Ft</strong></td>
           <td>${bill.dueDate || "-"}</td>
+          <td>${bill.paidDate || "-"}</td>
           <td><button class="btn-danger" data-id="${bill.id}" type="button">Törlés</button></td>
         `;
         tr.querySelector("button").addEventListener("click", () => {
           state.bills = state.bills.filter(item => item.id !== bill.id);
-          saveState("Tétel törölve és mentve");
+          saveState("Törölve");
         });
         tbody.appendChild(tr);
       }
@@ -358,6 +632,7 @@
       const year = String(yearInput.value || new Date().getFullYear());
       const head = document.getElementById("matrixHead");
       const body = document.getElementById("matrixBody");
+      const categories = getAllCategories();
 
       head.innerHTML = `<th>Kategória</th>` + MONTHS.map(m => `<th>${m}.</th>`).join("") + `<th>Összesen</th>`;
       body.innerHTML = "";
@@ -365,7 +640,7 @@
       const colTotals = Array(12).fill(0);
       let grandTotal = 0;
 
-      for (const cat of CATEGORIES) {
+      for (const cat of categories) {
         let rowSum = 0;
         const cells = MONTHS.map((m, idx) => {
           const sum = state.bills
@@ -381,17 +656,33 @@
 
       body.innerHTML += `
         <tr>
-          <td><strong>Havi összesen</strong></td>
+          <td><strong>Összesen</strong></td>
           ${colTotals.map(t => `<td><strong>${t ? t.toLocaleString("hu-HU") : "-"}</strong></td>`).join("")}
           <td><strong>${grandTotal.toLocaleString("hu-HU")} Ft</strong></td>
         </tr>
       `;
     }
 
-    function renderAll() {
+    function renderAll(selectedCat = "") {
+      renderCategorySelect(selectedCat);
+      renderStats();
+      renderMonthlySummary();
       renderBills();
       renderMatrix();
     }
+
+    document.getElementById("addCategoryBtn").addEventListener("click", () => {
+      const input = document.getElementById("newCategoryInput");
+      const name = input.value.trim();
+      if (!name) return;
+      const existing = getAllCategories().find(c => c.toLowerCase() === name.toLowerCase());
+      const finalName = existing || name;
+      if (!existing) {
+        state.customCategories = [...(state.customCategories || []), finalName];
+      }
+      input.value = "";
+      saveState("Kategória mentve", finalName);
+    });
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -406,32 +697,33 @@
       e.preventDefault();
       const bill = {
         id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
-        category: normalizeCategory(document.getElementById("categoryInput").value),
+        category: normalizeCategory(document.getElementById("categoryInput").value, state.customCategories),
         provider: document.getElementById("providerInput").value.trim(),
         amount: Number(document.getElementById("amountInput").value || 0),
         month: document.getElementById("monthInput").value,
         dueDate: document.getElementById("dueInput").value,
+        paidDate: document.getElementById("paidInput").value,
         note: document.getElementById("noteInput").value.trim()
       };
       state.bills.push(bill);
       e.target.reset();
       document.getElementById("monthInput").value = new Date().toISOString().slice(0, 7);
-      saveState("Számla elmentve");
+      saveState("Elmentve", "Fűtés");
     });
 
     document.getElementById("quickSaveBtn").addEventListener("click", () => {
-      saveState("Kézi mentés kész");
+      saveState("Mentve");
     });
 
     document.getElementById("yearSelect").value = new Date().getFullYear();
-    document.getElementById("yearSelect").addEventListener("change", renderMatrix);
+    document.getElementById("yearSelect").addEventListener("change", () => renderAll());
     document.getElementById("monthInput").value = new Date().toISOString().slice(0, 7);
 
     const emailInput = document.getElementById("userEmailInput");
     emailInput.value = state.userEmail || "";
     emailInput.addEventListener("change", () => {
       state.userEmail = emailInput.value.trim();
-      saveState("E-mail cím mentve");
+      saveState("E-mail mentve");
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
@@ -451,12 +743,20 @@
         const text = await file.text();
         const parsed = JSON.parse(text);
         if (Array.isArray(parsed.bills)) {
-          state.bills = parsed.bills.map(b => ({ ...b, category: normalizeCategory(b.category) }));
+          const importedCats = Array.isArray(parsed.customCategories)
+            ? parsed.customCategories.map(c => String(c).trim()).filter(Boolean)
+            : [];
+          state.customCategories = Array.from(new Set([...(state.customCategories || []), ...importedCats]));
+          state.bills = parsed.bills.map(b => ({
+            ...b,
+            category: normalizeCategory(b.category, state.customCategories),
+            paidDate: b.paidDate || ""
+          }));
           if (parsed.userEmail) {
             state.userEmail = parsed.userEmail;
             emailInput.value = parsed.userEmail;
           }
-          saveState("JSON sikeresen betöltve");
+          saveState("Betöltve");
         }
       } catch {
         alert("Érvénytelen JSON fájl.");
@@ -466,12 +766,12 @@
 
     document.getElementById("gmailBackupBtn").addEventListener("click", () => {
       const to = encodeURIComponent(state.userEmail || "");
-      const subject = encodeURIComponent(`RezsiMester biztonsági mentés (${new Date().toISOString().slice(0, 10)})`);
+      const subject = encodeURIComponent(`RezsiMester mentés (${new Date().toISOString().slice(0, 10)})`);
       const summary = state.bills
         .slice(-20)
-        .map(b => `${b.month} | ${b.category} | ${b.provider}: ${b.amount} Ft`)
+        .map(b => `${b.month} | ${b.category} | ${b.provider}: ${b.amount} Ft (befizetve: ${b.paidDate || "-"})`)
         .join("\n");
-      const body = encodeURIComponent(`RezsiMester mentés\n\n${summary}\n\nTeljes JSON:\n${JSON.stringify(state)}`);
+      const body = encodeURIComponent(`RezsiMester mentés\n\n${summary}\n\nJSON:\n${JSON.stringify(state)}`);
       window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
     });
 
@@ -479,13 +779,19 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const log = document.getElementById("ocrStatus");
-      log.textContent = "Kép feldolgozása és szövegfelismerés folyamatban...";
+      log.textContent = "Számla feldolgozása folyamatban...";
       try {
         const result = await Tesseract.recognize(file, "hun+eng");
         const text = result.data.text || "";
         const lower = text.toLowerCase();
 
-        if (/fűtés|futes|gáz|gaz|mvm|főtáv|fotav/.test(lower)) {
+        if (/biztosít|biztosit|casco|kgfb|mabisz|allianz|generali|groupama|aegon|alfa/.test(lower)) {
+          const allCats = getAllCategories();
+          const insuranceCat = allCats.find(c => /biztosít|biztosit/i.test(c));
+          if (insuranceCat) {
+            document.getElementById("categoryInput").value = insuranceCat;
+          }
+        } else if (/fűtés|futes|gáz|gaz|mvm|főtáv|fotav/.test(lower)) {
           document.getElementById("categoryInput").value = "Fűtés";
         } else if (/áram|aram|villany/.test(lower)) {
           document.getElementById("categoryInput").value = "Áram";
