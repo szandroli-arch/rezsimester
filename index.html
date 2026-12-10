@@ -664,4 +664,200 @@
           <td><button class="btn-danger" data-id="${bill.id}" type="button">Törlés</button></td>
         `;
         tr.querySelector("button").addEventListener("click", () => {
-          state.bills = state.bills.filter(item => item.
+          state.bills = state.bills.filter(item => item.id !== bill.id);
+          saveState("Törölve");
+        });
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderMatrix() {
+      const yearInput = document.getElementById("yearSelect");
+      const year = String(yearInput.value || new Date().getFullYear());
+      const head = document.getElementById("matrixHead");
+      const body = document.getElementById("matrixBody");
+      const categories = getAllCategories();
+
+      head.innerHTML = `<th>Kategória</th>` + MONTHS.map(m => `<th>${m}.</th>`).join("") + `<th>Összesen</th>`;
+      body.innerHTML = "";
+
+      const colTotals = Array(12).fill(0);
+      let grandTotal = 0;
+
+      for (const cat of categories) {
+        let rowSum = 0;
+        const cells = MONTHS.map((m, idx) => {
+          const sum = state.bills
+            .filter(b => b.category === cat && b.month === `${year}-${m}`)
+            .reduce((acc, b) => acc + Number(b.amount || 0), 0);
+          rowSum += sum;
+          colTotals[idx] += sum;
+          return `<td>${sum ? sum.toLocaleString("hu-HU") : "-"}</td>`;
+        });
+        grandTotal += rowSum;
+        body.innerHTML += `<tr><td><strong>${cat}</strong></td>${cells.join("")}<td><strong>${rowSum.toLocaleString("hu-HU")} Ft</strong></td></tr>`;
+      }
+
+      body.innerHTML += `
+        <tr>
+          <td><strong>Összesen</strong></td>
+          ${colTotals.map(t => `<td><strong>${t ? t.toLocaleString("hu-HU") : "-"}</strong></td>`).join("")}
+          <td><strong>${grandTotal.toLocaleString("hu-HU")} Ft</strong></td>
+        </tr>
+      `;
+    }
+
+    function renderAll(selectedCat = "") {
+      renderCategorySelect(selectedCat);
+      renderStats();
+      renderMonthlySummary();
+      renderBills();
+      renderMatrix();
+    }
+
+    document.getElementById("addCategoryBtn").addEventListener("click", () => {
+      const input = document.getElementById("newCategoryInput");
+      const name = input.value.trim();
+      if (!name) return;
+      const existing = getAllCategories().find(c => c.toLowerCase() === name.toLowerCase());
+      const finalName = existing || name;
+      if (!existing) {
+        state.customCategories = [...(state.customCategories || []), finalName];
+      }
+      input.value = "";
+      saveState("Kategória mentve", finalName);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("billForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const bill = {
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
+        category: normalizeCategory(document.getElementById("categoryInput").value, state.customCategories),
+        provider: document.getElementById("providerInput").value.trim(),
+        amount: Number(document.getElementById("amountInput").value || 0),
+        month: document.getElementById("monthInput").value,
+        dueDate: document.getElementById("dueInput").value,
+        paidDate: document.getElementById("paidInput").value,
+        note: document.getElementById("noteInput").value.trim()
+      };
+      state.bills.push(bill);
+      e.target.reset();
+      document.getElementById("monthInput").value = new Date().toISOString().slice(0, 7);
+      saveState("Elmentve", "Fűtés");
+    });
+
+    document.getElementById("quickSaveBtn").addEventListener("click", () => {
+      saveState("Mentve");
+    });
+
+    document.getElementById("yearSelect").value = new Date().getFullYear();
+    document.getElementById("yearSelect").addEventListener("change", () => renderAll());
+    document.getElementById("monthInput").value = new Date().toISOString().slice(0, 7);
+
+    const emailInput = document.getElementById("userEmailInput");
+    emailInput.value = state.userEmail || "";
+    emailInput.addEventListener("change", () => {
+      state.userEmail = emailInput.value.trim();
+      saveState("E-mail mentve");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rezsimester-mentes-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed.bills)) {
+          const importedCats = Array.isArray(parsed.customCategories)
+            ? parsed.customCategories.map(c => String(c).trim()).filter(Boolean)
+            : [];
+          state.customCategories = Array.from(new Set([...(state.customCategories || []), ...importedCats]));
+          state.bills = parsed.bills.map(b => ({
+            ...b,
+            category: normalizeCategory(b.category, state.customCategories),
+            paidDate: b.paidDate || ""
+          }));
+          if (parsed.userEmail) {
+            state.userEmail = parsed.userEmail;
+            emailInput.value = parsed.userEmail;
+          }
+          saveState("Betöltve");
+        }
+      } catch {
+        alert("Érvénytelen JSON fájl.");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("gmailBackupBtn").addEventListener("click", () => {
+      const to = encodeURIComponent(state.userEmail || "");
+      const subject = encodeURIComponent(`RezsiMester mentés (${new Date().toISOString().slice(0, 10)})`);
+      const summary = state.bills
+        .slice(-20)
+        .map(b => `${b.month} | ${b.category} | ${b.provider}: ${b.amount} Ft (befizetve: ${b.paidDate || "-"})`)
+        .join("\n");
+      const body = encodeURIComponent(`RezsiMester mentés\n\n${summary}\n\nJSON:\n${JSON.stringify(state)}`);
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    });
+
+    document.getElementById("ocrFileInput").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const log = document.getElementById("ocrStatus");
+      log.textContent = "Számla feldolgozása folyamatban...";
+      try {
+        const result = await Tesseract.recognize(file, "hun+eng");
+        const text = result.data.text || "";
+        const lower = text.toLowerCase();
+
+        if (/biztosít|biztosit|casco|kgfb|mabisz|allianz|generali|groupama|aegon|alfa/.test(lower)) {
+          const allCats = getAllCategories();
+          const insuranceCat = allCats.find(c => /biztosít|biztosit/i.test(c));
+          if (insuranceCat) {
+            document.getElementById("categoryInput").value = insuranceCat;
+          }
+        } else if (/fűtés|futes|gáz|gaz|mvm|főtáv|fotav/.test(lower)) {
+          document.getElementById("categoryInput").value = "Fűtés";
+        } else if (/áram|aram|villany/.test(lower)) {
+          document.getElementById("categoryInput").value = "Áram";
+        } else if (/víz|viz|vízmű|vizmu/.test(lower)) {
+          document.getElementById("categoryInput").value = "Víz";
+        } else if (/telekom|yettel|vodafone|digi|internet|tv/.test(lower)) {
+          document.getElementById("categoryInput").value = "Internet / TV";
+        }
+
+        const amountMatch = text.match(/(\d{1,3}(?:[\s.,]\d{3})+)\s*(?:Ft|HUF)?/i);
+        if (amountMatch) {
+          const digits = amountMatch[1].replace(/[^\d]/g, "");
+          if (digits) document.getElementById("amountInput").value = digits;
+        }
+
+        log.textContent = "Felismerve:\n" + text.trim().slice(0, 300);
+      } catch {
+        log.textContent = "A szövegfelismerés nem sikerült, töltsd ki a mezőket kézzel.";
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
